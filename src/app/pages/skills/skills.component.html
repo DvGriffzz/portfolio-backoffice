@@ -1,0 +1,113 @@
+<div class="skills-container">
+
+  <div class="header">
+    <h2>Skills Management</h2>
+    <button class="add-btn" (click)="openAddForm()">
+      <span>➕</span>
+      <span>Add Skill</span>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <ng-container *ngIf="loading">
+    <div class="loading">
+      <p>Loading skills...</p>
+    </div>
+  </ng-container>
+
+  <!-- NOT LOADING -->
+  <ng-container *ngIf="!loading">
+
+    <!-- ERROR -->
+    <div *ngIf="error" class="error-banner">
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- EMPTY -->
+    <ng-container *ngIf="skills.length === 0 && !error">
+      <div class="empty-state">
+        <span class="empty-icon">🎯</span>
+        <p>No skills added yet</p>
+        <button class="add-first-btn" (click)="openAddForm()">
+          Add your first skill
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- SKILLS GRID -->
+    <div *ngIf="skills.length > 0" class="skills-grid">
+      <div *ngFor="let skill of skills" class="skill-card">
+        <div class="skill-info">
+          <h3>{{ skill.name }}</h3>
+          <span class="skill-level" [style.color]="getLevelColor(skill.level)">
+            {{ skill.level }}
+          </span>
+        </div>
+        <button class="delete-btn" (click)="deleteSkill(skill.id)">
+          🗑️
+        </button>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- ADD SKILL MODAL -->
+  <div *ngIf="showAddForm" class="modal-overlay" (click)="closeAddForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>Add New Skill</h3>
+        <button class="close-btn" (click)="closeAddForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="addSkill()" class="skill-form">
+
+        <div class="form-group">
+          <label>Skill Name</label>
+          <input
+            type="text"
+            [(ngModel)]="newSkill.name"
+            name="name"
+            placeholder="e.g., Angular, TypeScript, Docker"
+            required
+            [disabled]="adding"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Proficiency Level</label>
+          <select
+            [(ngModel)]="newSkill.level"
+            name="level"
+            required
+            [disabled]="adding"
+          >
+            <option *ngFor="let level of levels" [value]="level">
+              {{ level }}
+            </option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeAddForm()"
+            [disabled]="adding"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="adding || !newSkill.name.trim()"
+          >
+            {{ adding ? 'Adding...' : 'Add Skill' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

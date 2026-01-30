@@ -1,0 +1,128 @@
+<div class="messages-container">
+
+  <div class="header">
+    <h2>Contact Messages</h2>
+    <button class="refresh-btn" (click)="loadMessages()" [disabled]="loading">
+      <span>🔄</span>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <ng-container *ngIf="loading; else notLoading">
+    <div class="loading">
+      <p>Loading messages...</p>
+    </div>
+  </ng-container>
+
+  <!-- NOT LOADING -->
+  <ng-template #notLoading>
+
+    <!-- ERROR -->
+    <ng-container *ngIf="error !== null; else noError">
+      <div class="error-banner">
+        <p>{{ error }}</p>
+      </div>
+    </ng-container>
+
+    <!-- NO ERROR -->
+    <ng-template #noError>
+
+      <!-- EMPTY -->
+      <ng-container *ngIf="messages.length === 0; else hasMessages">
+        <div class="empty-state">
+          <span class="empty-icon">📭</span>
+          <p>No messages yet</p>
+        </div>
+      </ng-container>
+
+      <!-- HAS MESSAGES -->
+      <ng-template #hasMessages>
+        <div class="messages-grid">
+
+          <div *ngFor="let message of messages" class="message-card">
+
+            <div class="card-header">
+              <div class="sender-info">
+                <h3>{{ message.name }}</h3>
+                <a [href]="'mailto:' + message.email" class="email">
+                  {{ message.email }}
+                </a>
+              </div>
+              <span class="date">{{ formatDate(message.createdAt) }}</span>
+            </div>
+
+            <div class="card-body">
+              <p class="message-text">{{ message.message }}</p>
+            </div>
+
+            <div class="card-actions">
+              <button class="reply-btn" (click)="openReplyModal(message)">
+                ✉️ Reply
+              </button>
+              <button class="delete-btn" (click)="deleteMessage(message.id)">
+                🗑️ Delete
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </ng-template>
+
+    </ng-template>
+  </ng-template>
+
+  <!-- REPLY MODAL -->
+  <div *ngIf="showReplyModal" class="modal-overlay" (click)="closeReplyModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>Reply to {{ replyTo?.name }}</h3>
+        <button class="close-btn" (click)="closeReplyModal()">×</button>
+      </div>
+
+      <form (ngSubmit)="sendReply()" class="reply-form">
+
+        <div class="form-group">
+          <label>To:</label>
+          <input type="email" [value]="replyTo?.email" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Subject:</label>
+          <input
+            type="text"
+            [(ngModel)]="replySubject"
+            name="replySubject"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Message:</label>
+          <textarea
+            [(ngModel)]="replyText"
+            name="replyText"
+            rows="8"
+            required
+          ></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closeReplyModal()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="send-btn"
+            [disabled]="sendingReply || !replySubject.trim() || !replyText.trim()"
+          >
+            {{ sendingReply ? 'Sending...' : 'Send Reply' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

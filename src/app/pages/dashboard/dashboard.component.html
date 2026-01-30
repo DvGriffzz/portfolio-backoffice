@@ -1,0 +1,64 @@
+<div class="dashboard-container">
+  <!-- Mobile Header with Hamburger -->
+  <header class="mobile-header">
+    <button class="hamburger-btn" (click)="toggleSidebar()" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <h1>{{ activeRoute | titlecase }}</h1>
+  </header>
+
+  <!-- Overlay for mobile -->
+  <div class="overlay" 
+       [class.active]="isSidebarOpen" 
+       (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.open]="isSidebarOpen">
+    <div class="sidebar-header">
+      <h2>Admin Panel</h2>
+      <button class="close-btn" (click)="closeSidebar()" aria-label="Close menu">×</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li *ngFor="let item of menuItems" 
+            [class.active]="activeRoute === item.id"
+            (click)="setActiveRoute(item.id)">
+          <span class="icon">{{ item.icon }}</span>
+          <span class="label">{{ item.label }}</span>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- Projects Section -->
+    <div *ngIf="activeRoute === 'projects'" class="section">
+      <app-projects></app-projects>
+    </div>
+
+    <!-- Skills Section -->
+    <div *ngIf="activeRoute === 'skills'" class="section">
+      <app-skills></app-skills>
+    </div>
+
+    <!-- CV Section -->
+    <div *ngIf="activeRoute === 'cv'" class="section">
+      <app-cv></app-cv>
+    </div>
+
+    <!-- Messages Section -->
+    <div *ngIf="activeRoute === 'messages'" class="section">
+      <app-messages></app-messages>
+    </div>
+  </main>
+</div>

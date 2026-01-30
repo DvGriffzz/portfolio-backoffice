@@ -1,0 +1,180 @@
+<div class="projects-container">
+
+  <div class="header">
+    <h2>Projects Management</h2>
+    <button class="add-btn" (click)="openAddForm()">
+      <span>➕</span>
+      <span>Add Project</span>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <ng-container *ngIf="loading">
+    <div class="loading">
+      <p>Loading projects...</p>
+    </div>
+  </ng-container>
+
+  <!-- NOT LOADING -->
+  <ng-container *ngIf="!loading">
+
+    <!-- ERROR -->
+    <div *ngIf="error" class="error-banner">
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- EMPTY -->
+    <ng-container *ngIf="projects.length === 0 && !error">
+      <div class="empty-state">
+        <span class="empty-icon">💼</span>
+        <p>No projects added yet</p>
+        <button class="add-first-btn" (click)="openAddForm()">
+          Add your first project
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- PROJECTS GRID -->
+    <div *ngIf="projects.length > 0" class="projects-grid">
+      <div *ngFor="let project of projects" class="project-card">
+
+        <!-- Project Image -->
+        <div class="project-image">
+          <img [src]= "project.imageUrl" [alt]="project.title" />
+        </div>
+
+        <!-- Project Info -->
+        <div class="project-info">
+          <h3>{{ project.title }}</h3>
+          <p class="description">{{ project.description }}</p>
+
+          <div class="project-meta">
+            <span class="date">{{ formatDate(project.createdAt) }}</span>
+            <a
+              *ngIf="project.link"
+              [href]="project.link"
+              target="_blank"
+              class="project-link"
+            >
+              🔗 View
+            </a>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="project-actions">
+          <button class="edit-btn" (click)="openEditForm(project)">
+            ✏️ Edit
+          </button>
+          <button class="delete-btn" (click)="deleteProject(project.id)">
+            🗑️ Delete
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- ADD / EDIT PROJECT MODAL -->
+  <div *ngIf="showAddForm" class="modal-overlay" (click)="closeAddForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>
+          {{ editingProjectId ? 'Edit Project' : 'Add New Project' }}
+        </h3>
+        <button class="close-btn" (click)="closeAddForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveProject()" class="project-form">
+
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label>Project Image</label>
+          <div class="image-upload">
+            <input
+              type="file"
+              id="projectImage"
+              accept="image/*"
+              (change)="onImageSelected($event)"
+            />
+            <label for="projectImage" class="image-label">
+              <span *ngIf="!imagePreview">📷 Choose Image</span>
+              <img
+                *ngIf="imagePreview"
+                [src]="imagePreview"
+                alt="Preview"
+                class="image-preview"
+              />
+            </label>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label>Project Title</label>
+          <input
+            type="text"
+            [(ngModel)]="newProject.title"
+            name="title"
+            placeholder="e.g., E-commerce Platform"
+            required
+          />
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            [(ngModel)]="newProject.description"
+            name="description"
+            placeholder="Describe your project..."
+            rows="4"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Link -->
+        <div class="form-group">
+          <label>Project Link (optional)</label>
+          <input
+            type="url"
+            [(ngModel)]="newProject.link"
+            name="link"
+            placeholder="https://github.com/..."
+          />
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeAddForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="
+              !newProject.title.trim() ||
+              !newProject.description.trim() ||
+              (editingProjectId === null && !selectedImage)
+            "
+          >
+            {{
+              editingProjectId
+                ? 'Update Project'
+                : 'Add Project'
+            }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

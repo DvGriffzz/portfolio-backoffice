@@ -1,0 +1,84 @@
+<div class="cv-container">
+
+  <div class="header">
+    <h2>CV Management</h2>
+  </div>
+
+  <!-- LOADING -->
+  <ng-container *ngIf="loading">
+    <div class="loading">
+      <p>Checking CV status...</p>
+    </div>
+  </ng-container>
+
+  <!-- NOT LOADING -->
+  <ng-container *ngIf="!loading">
+
+    <!-- ERROR -->
+    <div *ngIf="error" class="error-banner">
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- CV EXISTS -->
+    <div *ngIf="cvExists" class="cv-status">
+      <div class="status-card">
+        <div class="status-icon">📄</div>
+        <div class="status-info">
+          <h3>Current CV</h3>
+          <p class="filename">{{ cvExists ? 'CV.pdf' : '' }}</p>
+        </div>
+        <button class="download-btn" (click)="openCv()">
+          ⬇️ Open
+        </button>
+      </div>
+    </div>
+
+    <!-- NO CV -->
+    <div *ngIf="!cvExists" class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>No CV uploaded yet</p>
+    </div>
+
+    <!-- UPLOAD SECTION -->
+    <div class="upload-section">
+      <h3>{{ cvExists ? 'Update CV' : 'Upload CV' }}</h3>
+      
+      <!-- FILE INPUT -->
+      <div class="file-input-wrapper">
+        <input 
+          type="file" 
+          id="cvFile" 
+          accept=".pdf"
+          (change)="onFileSelected($event)"
+          [disabled]="uploading"
+        />
+        <label for="cvFile" class="file-label">
+          📎 Choose PDF file
+        </label>
+        <span *ngIf="selectedFile" class="selected-file">
+          {{ selectedFile.name }}
+        </span>
+      </div>
+
+      <!-- UPLOAD ACTIONS -->
+      <div *ngIf="selectedFile" class="upload-actions">
+        <button 
+          class="cancel-btn" 
+          (click)="cancelUpload()"
+          [disabled]="uploading"
+        >
+          Cancel
+        </button>
+        <button 
+          class="upload-btn" 
+          (click)="uploadCv()"
+          [disabled]="uploading"
+        >
+          {{ uploading ? 'Uploading...' : (cvExists ? 'Update CV' : 'Upload CV') }}
+        </button>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>
